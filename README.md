@@ -158,7 +158,9 @@ SCRIPT  VOICE  TIMING  IMAGES  RENDER
   done  active     —       —       —
 ```
 
-Rendering writes everything to `output/<timestamp>/`:
+Rendering writes everything to `output/<timestamp>/`. If the name is taken,
+the next run gets a suffix like `_0001` so both runs remain resumable.
+Each directory contains:
 
 ```
 output/2026-09-19_143022/

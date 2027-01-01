@@ -558,6 +558,20 @@ div[data-testid="stPopoverBody"] {
 """
 
 
+def _create_project_dir(timestamp):
+    """Claim a fresh run directory even when two sessions render at once."""
+    project_id = timestamp
+    suffix = 0
+    while True:
+        out_dir = f"{PROJECTS_DIR}/{project_id}"
+        try:
+            os.mkdir(out_dir)
+            return project_id, out_dir
+        except FileExistsError:
+            suffix += 1
+            project_id = f"{timestamp}_{suffix:04d}"
+
+
 def _save_project(path, data):
     with open(f"{path}/project.json", "w") as f:
         json.dump(data, f, indent=2)
@@ -913,6 +927,7 @@ def _llm_choice(label):
     return "openrouter", _setting("openrouter_llm")
 
 
+os.makedirs(PROJECTS_DIR, exist_ok=True)
 st.set_page_config(page_title="Faceless", layout="wide")
 st.markdown(f"<style>{_CSS}</style>", unsafe_allow_html=True)
 
@@ -1083,9 +1098,7 @@ with tab_create:
 
         # --- render ---------------------------------------------------------
         if st.session_state.pop("_start_render", False) and result is not None:
-            project_id = datetime.now().strftime("%Y-%m-%d_%H%M%S")
-            out_dir = f"{PROJECTS_DIR}/{project_id}"
-            os.makedirs(out_dir, exist_ok=True)
+            project_id, out_dir = _create_project_dir(datetime.now().strftime("%Y-%m-%d_%H%M%S"))
 
             cast = "\n".join(
                 f"{c['name']}: {c['description']}"
